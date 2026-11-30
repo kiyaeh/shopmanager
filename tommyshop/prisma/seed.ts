@@ -28,7 +28,7 @@ const prisma = new PrismaClient({ adapter });
 const USERS = [
   { username: 'admin',  password: 'TommyAdmin2024!',  fullName: 'Tommy Admin',  role: 'ADMIN' as const },
   { username: 'sales1', password: 'TommySales2024!', fullName: 'Sales Staff',   role: 'SALES' as const },
-];
+]
 
 const ITEMS = [
   { name: 'Ambaza',        nameAm: 'አምባዛ',     unit: Unit.KG,    category: 'Meat',    sellPrice: 700,  lowStockLevel: 2 },

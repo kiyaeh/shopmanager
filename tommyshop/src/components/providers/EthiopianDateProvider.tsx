@@ -9,11 +9,14 @@ const DateFormatContext = createContext<{
 }>({ format: 'ethiopian', toggle: () => {} });
 
 export function EthiopianDateProvider({ children }: { children: React.ReactNode }) {
+  // Always start with 'ethiopian' — this matches the server render
+  // After hydration, read from localStorage without causing mismatch
   const [format, setFormat] = useState<DateFormat>('ethiopian');
 
   useEffect(() => {
+    // This runs only on the client after hydration is complete
     const saved = localStorage.getItem('dateFormat') as DateFormat | null;
-    if (saved === 'ethiopian' || saved === 'gregorian') setFormat(saved);
+    if (saved === 'gregorian') setFormat('gregorian');
   }, []);
 
   const toggle = () => {
