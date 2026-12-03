@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';

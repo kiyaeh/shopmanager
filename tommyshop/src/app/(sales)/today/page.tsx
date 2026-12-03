@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
@@ -9,7 +11,7 @@ export default async function TodayPage() {
   await requireRole('SALES');
 
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
 
   const sales = await prisma.sale.findMany({
     where: { businessDate: today, status: 'COMPLETED' },

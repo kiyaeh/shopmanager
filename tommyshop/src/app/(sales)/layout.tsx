@@ -27,26 +27,30 @@ export default async function SalesLayout({ children }: { children: React.ReactN
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto pb-20">
+        <main className="flex-1 overflow-y-auto pb-24">
           {children}
         </main>
 
-        {/* Bottom tab bar — min 44px touch targets */}
+        {/* Bottom tab bar — min 44px touch targets, fully responsive */}
         <nav className="fixed bottom-0 left-0 right-0 z-10 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 flex">
           {[
-            { href: '/sales/today', label: 'Today', icon: '🏠' },
-            { href: '/sales/new', label: 'New Sale', icon: '➕' },
-            { href: '/sales/stock', label: 'Stock', icon: '📦' },
+            { href: '/today', label: 'Today', icon: '🏠' },
+            { href: '/sales/new', label: 'New Sale', icon: '➕', prominent: true },
+            { href: '/stock', label: 'Stock', icon: '📦' },
             { href: '/sales/customers', label: 'Customers', icon: '👥' },
-            { href: '/sales/end-of-day', label: 'End Day', icon: '✅' },
-          ].map(({ href, label, icon }) => (
+            { href: '/end-of-day', label: 'End Day', icon: '✅' },
+          ].map(({ href, label, icon, prominent }) => (
             <Link
               key={href}
               href={href}
-              className="flex-1 flex flex-col items-center justify-center min-h-[56px] text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors"
+              className={`flex-1 flex flex-col items-center justify-center min-h-[56px] px-2 py-2 text-xs transition-colors ${
+                prominent
+                  ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30 rounded-t-lg'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 active:bg-zinc-100 dark:active:bg-zinc-800'
+              }`}
             >
-              <span className="text-xl mb-0.5">{icon}</span>
-              <span>{label}</span>
+              <span className={`text-xl mb-0.5 ${prominent ? 'text-white' : ''}`}>{icon}</span>
+              <span className={`font-medium ${prominent ? 'text-white' : ''}`}>{label}</span>
             </Link>
           ))}
         </nav>

@@ -17,14 +17,20 @@ export async function getSession() {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ROLE_LEVELS: Record<string, number> = { SALES: 1, ADMIN: 2 };
+
 export async function requireRole(minimumRole: string): Promise<any> {
   const user = await getSession();
   const profile = await prisma.profile.findUnique({
     where: { id: user.id, isActive: true },
   });
   if (!profile) throw new AuthError(401, 'Profile not found or account deactivated');
-  if (minimumRole === 'ADMIN' && profile.role !== 'ADMIN') {
-    throw new AuthError(403, 'ADMIN role required');
+
+  const userLevel = ROLE_LEVELS[profile.role] ?? 0;
+  const requiredLevel = ROLE_LEVELS[minimumRole] ?? 0;
+
+  if (userLevel < requiredLevel) {
+    throw new AuthError(403, `${minimumRole} role required`);
   }
   return profile;
 }

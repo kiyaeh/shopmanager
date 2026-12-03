@@ -7,6 +7,19 @@ import { createHash } from 'crypto';
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+
+function resolveMimeType(file: File): string {
+  if (file.type && ALLOWED_MIME.includes(file.type)) return file.type;
+  const ext = file.name.toLowerCase().split('.').pop() ?? '';
+  return EXT_TO_MIME[ext] ?? '';
+}
+
 export async function POST(req: NextRequest) {
   try {
     await requireRole('SALES');
@@ -22,8 +35,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'No file provided' }, { status: 400 });
   }
 
-  // Validate MIME type
-  if (!ALLOWED_MIME.includes(file.type)) {
+  // Validate MIME type (with file-extension fallback for browsers that don't set it)
+  const mimeType = resolveMimeType(file);
+  if (!mimeType) {
     return NextResponse.json({ error: 'Only JPEG, PNG, and WebP images are allowed' }, { status: 400 });
   }
 
@@ -43,12 +57,12 @@ export async function POST(req: NextRequest) {
   }
 
   // Upload to Supabase Storage
-  const ext = file.type.split('/')[1].replace('jpeg', 'jpg');
+  const ext = mimeType.split('/')[1].replace('jpeg', 'jpg');
   const path = `transfers/${Date.now()}-${serverHash.slice(0, 8)}.${ext}`;
 
   const { error: uploadError } = await supabaseAdmin.storage
     .from('transfer-screenshots')
-    .upload(path, buffer, { contentType: file.type, upsert: false });
+    .upload(path, buffer, { contentType: mimeType, upsert: false });
 
   if (uploadError) {
     return NextResponse.json({ error: `Upload failed: ${uploadError.message}` }, { status: 500 });

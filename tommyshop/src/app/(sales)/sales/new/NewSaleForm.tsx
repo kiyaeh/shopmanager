@@ -97,21 +97,26 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
       let fileToUpload = file;
 
       // Compress client-side if > 1MB
-      if (file.size > 1024 * 1024 && file.type.startsWith('image/')) {
-        const bitmap = await createImageBitmap(file);
-        const canvas = document.createElement('canvas');
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(bitmap, 0, 0);
-          const blob = await new Promise<Blob | null>(resolve =>
-            canvas.toBlob(resolve, 'image/jpeg', 0.7)
-          );
-          if (blob) {
-            fileToUpload = new File([blob], file.name, { type: 'image/jpeg' });
+      try {
+        if (file.size > 1024 * 1024 && file.type.startsWith('image/')) {
+          const bitmap = await createImageBitmap(file);
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(bitmap, 0, 0);
+            const blob = await new Promise<Blob | null>(resolve =>
+              canvas.toBlob(resolve, 'image/jpeg', 0.7)
+            );
+            if (blob) {
+              fileToUpload = new File([blob], file.name, { type: 'image/jpeg' });
+            }
           }
         }
+      } catch {
+        // If compression fails, fall back to the original file
+        fileToUpload = file;
       }
 
       const buffer = await fileToUpload.arrayBuffer();
@@ -166,7 +171,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
     startTransition(async () => {
       const result = await createSaleAction(input);
       if (result.ok) {
-        router.push('/sales/today');
+        router.push('/today');
       } else {
         setError(result.error);
         setStep('items');
@@ -244,8 +249,8 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      {/* Sticky bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-700 p-4 flex justify-between items-center">
+      {/* Sticky bottom bar — positioned above the layout tab bar */}
+      <div className="fixed bottom-14 left-0 right-0 z-20 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-700 p-4 flex justify-between items-center">
         <div>
           <p className="text-xs text-zinc-500">Total</p>
           <p className="text-xl font-bold">ETB {total.toFixed(2)}</p>
@@ -353,7 +358,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="hidden"
-              capture="environment"
+              
               disabled={uploading}
               onChange={e => {
                 const file = e.target.files?.[0];
@@ -421,3 +426,5 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
     </div>
   );
 }
+
+
