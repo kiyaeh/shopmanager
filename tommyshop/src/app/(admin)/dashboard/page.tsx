@@ -91,69 +91,165 @@ export default async function DashboardPage() {
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
+  const statCards = [
+    {
+      label: "Today's Revenue",
+      value: `ETB ${formatETB(todayRevenue.toFixed(2))}`,
+      change: todaySales.length > 0 ? `+${todaySales.length} sales` : 'No sales',
+      icon: '💰',
+      color: 'bg-indigo-500',
+    },
+    {
+      label: 'Cash Received',
+      value: `ETB ${formatETB(todayCash.toFixed(2))}`,
+      change: todayCash.gt(0) ? 'Verified cash' : 'Pending',
+      icon: '💵',
+      color: 'bg-green-500',
+    },
+    {
+      label: 'Transfer Payments',
+      value: `ETB ${formatETB(todayTransfer.toFixed(2))}`,
+      change: pendingTransfers > 0 ? `${pendingTransfers} pending` : 'All verified',
+      icon: '🏦',
+      color: 'bg-blue-500',
+    },
+    {
+      label: 'Credit Given',
+      value: `ETB ${formatETB(todayCredit.toFixed(2))}`,
+      change: overdueCustomers > 0 ? `${overdueCustomers} overdue` : 'All good',
+      icon: '💳',
+      color: 'bg-amber-500',
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Dashboard</h1>
-        <p className="text-sm text-zinc-500 mt-0.5">{formatEthiopian(today)}</p>
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Dashboard</h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+            {formatEthiopian(today)} — Tommy Market Admin
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <Link
+            href="/admin/transfers"
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-lg transition-all hover:scale-105 ${pendingTransfers > 0 ? 'bg-red-600' : 'bg-indigo-600'} flex items-center gap-2`}
+          >
+            {pendingTransfers > 0 ? '🚨' : '💸'}
+            {pendingTransfers > 0 ? `${pendingTransfers} Pending` : 'Transfers'}
+          </Link>
+          <Link
+            href="/admin/inventory/purchases"
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all hover:scale-105 bg-zinc-900 dark:bg-zinc-700 flex items-center gap-2"
+          >
+            📦 Purchases
+          </Link>
+        </div>
       </div>
 
       {fetchError && (
         <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/10 p-4">
-          <p className="text-sm font-medium text-red-700">Data fetch error (admin only):</p>
+          <p className="text-sm font-medium text-red-700">Data fetch error:</p>
           <p className="text-xs text-red-600 font-mono mt-1">{fetchError}</p>
         </div>
       )}
 
-      {/* Today's summary */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {[
-          { label: 'Revenue', value: `ETB ${formatETB(todayRevenue.toFixed(2))}` },
-          { label: 'Cash', value: `ETB ${formatETB(todayCash.toFixed(2))}` },
-          { label: 'Transfer', value: `ETB ${formatETB(todayTransfer.toFixed(2))}` },
-          { label: 'Credit Given', value: `ETB ${formatETB(todayCredit.toFixed(2))}` },
-          { label: 'Gross Profit', value: `ETB ${formatETB(todayProfit.toFixed(2))}` },
-          { label: 'Sales Count', value: todaySales.length.toString() },
-        ].map((card) => (
-          <div key={card.label} className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
-            <p className="text-xs text-zinc-500 uppercase tracking-wide">{card.label}</p>
-            <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">{card.value}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {statCards.map((card) => (
+          <div key={card.label} className="rounded-2xl p-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-xl transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl ${card.color} shadow-md`}>
+                {card.icon}
+              </div>
+              <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">{card.change}</span>
+            </div>
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">{card.label}</p>
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{card.value}</p>
           </div>
         ))}
       </div>
 
-      {/* Action cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Pending Transfers', count: pendingTransfers, href: '/admin/transfers', urgent: pendingTransfers > 0, icon: '💸' },
-          { label: 'Overdue Credit', count: overdueCustomers, href: '/admin/customers', urgent: overdueCustomers > 0, icon: '⚠️' },
-          { label: 'Low Stock Items', count: lowStockItems, href: '/admin/inventory', urgent: lowStockItems > 0, icon: '📦' },
-          { label: 'Days Not Closed', count: openOldDays, href: '/admin/reports', urgent: openOldDays > 0, icon: '📅' },
-        ].map((card) => (
-          <Link key={card.label} href={card.href}
-            className={`rounded-xl border p-4 hover:shadow-sm transition-shadow ${card.urgent ? 'border-red-200 bg-red-50 dark:bg-red-900/10' : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900'}`}>
-            <div className="flex items-center justify-between">
-              <span className="text-2xl">{card.icon}</span>
-              <span className={`text-2xl font-bold ${card.urgent ? 'text-red-600' : 'text-zinc-900 dark:text-zinc-100'}`}>
-                {card.count}
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500 mt-2">{card.label}</p>
+      {/* Quick Actions */}
+      <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Quick Actions</h2>
+          <Link href="/admin/reports" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+            View All Reports →
           </Link>
-        ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: 'Record Sale', href: '/sales', icon: '🛒', color: 'bg-indigo-600' },
+            { label: 'Record Purchase', href: '/admin/inventory/purchases', icon: '📦', color: 'bg-emerald-600' },
+            { label: 'Verify Transfers', href: '/admin/transfers', icon: '✅', color: 'bg-blue-600' },
+            { label: 'Close Day', href: '/admin/reports', icon: '📅', color: 'bg-amber-600' },
+          ].map((action) => (
+            <Link
+              key={action.label}
+              href={action.href}
+              className="rounded-xl p-5 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all flex flex-col items-center gap-3 group"
+            >
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg ${action.color}`}>
+                {action.icon}
+              </div>
+              <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                {action.label}
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
-      {/* 7-day trend table */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
-        <h2 className="font-semibold text-zinc-700 dark:text-zinc-300 mb-4">Last 7 Days</h2>
+      {/* Alerts */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {pendingTransfers > 0 && (
+          <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-5">
+            <h3 className="text-sm font-bold text-amber-800 dark:text-amber-200 mb-2">⚠️ Pending Transfers</h3>
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              {pendingTransfers} transfer payment(s) awaiting verification.
+            </p>
+            <Link href="/admin/transfers" className="mt-3 inline-block text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline">
+              Verify now →
+            </Link>
+          </div>
+        )}
+        {lowStockItems > 0 && (
+          <div className="rounded-xl bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-5">
+            <h3 className="text-sm font-bold text-orange-800 dark:text-orange-200 mb-2">📦 Low Stock Alert</h3>
+            <p className="text-xs text-orange-600 dark:text-orange-400">
+              {lowStockItems} item(s) at or below reorder level.
+            </p>
+            <Link href="/admin/inventory" className="mt-3 inline-block text-xs font-semibold text-orange-700 dark:text-orange-300 hover:underline">
+              View inventory →
+            </Link>
+          </div>
+        )}
+        {openOldDays > 0 && (
+          <div className="rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 p-5">
+            <h3 className="text-sm font-bold text-rose-800 dark:text-rose-200 mb-2">📅 Unclosed Days</h3>
+            <p className="text-xs text-rose-600 dark:text-rose-400">
+              {openOldDays} previous day(s) still open.
+            </p>
+            <Link href="/admin/reports" className="mt-3 inline-block text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline">
+              Close days →
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* 7-Day Trend */}
+      <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">
+        <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-6">Last 7 Days Overview</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-zinc-50 dark:bg-zinc-800">
-                <th className="text-left px-3 py-2 text-xs uppercase text-zinc-500">Date</th>
-                <th className="text-right px-3 py-2 text-xs uppercase text-zinc-500">Sales</th>
-                <th className="text-right px-3 py-2 text-xs uppercase text-zinc-500">Revenue</th>
-                <th className="text-right px-3 py-2 text-xs uppercase text-zinc-500">Cash</th>
+                <th className="text-left px-4 py-3 text-xs uppercase text-zinc-500">Date</th>
+                <th className="text-right px-4 py-3 text-xs uppercase text-zinc-500">Sales</th>
+                <th className="text-right px-4 py-3 text-xs uppercase text-zinc-500">Revenue</th>
+                <th className="text-right px-4 py-3 text-xs uppercase text-zinc-500">Cash</th>
+                <th className="text-right px-4 py-3 text-xs uppercase text-zinc-500">Profit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -170,12 +266,20 @@ export default async function DashboardPage() {
                   }
                   return s;
                 }, new Decimal(0));
+                const profit = daySales.reduce((s, sale) => {
+                  let p = new Decimal(0);
+                  for (const si of sale.items) {
+                    p = p.add(new Decimal(si.qty.toString()).mul(new Decimal(si.unitPrice.toString()).sub(si.unitCost.toString())));
+                  }
+                  return s.add(p);
+                }, new Decimal(0));
                 return (
-                  <tr key={i}>
-                    <td className="px-3 py-2 text-zinc-600 dark:text-zinc-400">{formatEthiopian(d, false)}</td>
-                    <td className="px-3 py-2 text-right">{daySales.length}</td>
-                    <td className="px-3 py-2 text-right font-medium">{rev.gt(0) ? formatETB(rev.toFixed(2)) : '—'}</td>
-                    <td className="px-3 py-2 text-right text-green-600">{cash.gt(0) ? formatETB(cash.toFixed(2)) : '—'}</td>
+                  <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                    <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{formatEthiopian(d, false)}</td>
+                    <td className="px-4 py-3 text-right font-medium text-zinc-700 dark:text-zinc-300">{daySales.length}</td>
+                    <td className="px-4 py-3 text-right font-medium">{rev.gt(0) ? formatETB(rev.toFixed(2)) : '—'}</td>
+                    <td className="px-4 py-3 text-right text-green-600">{cash.gt(0) ? formatETB(cash.toFixed(2)) : '—'}</td>
+                    <td className="px-4 py-3 text-right text-indigo-600">{profit.gt(0) ? formatETB(profit.toFixed(2)) : '—'}</td>
                   </tr>
                 );
               })}

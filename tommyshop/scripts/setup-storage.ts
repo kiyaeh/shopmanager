@@ -12,7 +12,33 @@
  *   npm run setup:storage
  */
 
-import { supabaseAdmin } from '../src/lib/supabase/admin';
+import * as fs from 'fs';
+import * as path from 'path';
+
+// Load .env.local manually (dotenv not installed as a direct dependency)
+const envPath = path.resolve('.env.local');
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, 'utf-8');
+  for (const line of envContent.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIndex = trimmed.indexOf('=');
+    if (eqIndex > 0) {
+      const key = trimmed.slice(0, eqIndex).trim();
+      let value = trimmed.slice(eqIndex + 1).trim();
+      // Remove surrounding quotes
+      if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+      ) {
+        value = value.slice(1, -1);
+      }
+      process.env[key] = value;
+    }
+  }
+}
+
+const { supabaseAdmin } = await import('../src/lib/supabase/admin');
 
 type BucketConfig = {
   name: string;

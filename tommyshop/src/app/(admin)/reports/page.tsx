@@ -20,20 +20,42 @@ const PERIODS: ReportPeriod[] = [
   { value: 'monthly', label: 'Monthly' },
 ];
 
-export default async function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined };
+}) {
   try { await requireRole('ADMIN'); }
   catch (err) { if (err instanceof AuthError) redirect('/login'); throw err; }
 
-  const period = 'daily';
+  const period = (searchParams.period as string) || 'daily';
+  const dateFrom = (searchParams.dateFrom as string) || undefined;
+  const dateTo = (searchParams.dateTo as string) || undefined;
+
+  const saleWhere: { status?: 'COMPLETED' | 'VOIDED'; businessDate?: { gte?: Date; lte?: Date } } = { status: 'COMPLETED' };
+
+  if (dateFrom || dateTo) {
+    saleWhere.businessDate = {};
+    if (dateFrom) saleWhere.businessDate.gte = new Date(dateFrom);
+    if (dateTo) saleWhere.businessDate.lte = new Date(dateTo);
+  }
 
   const closings = await prisma.dailyClosing.findMany({
+    where: dateFrom || dateTo
+      ? {
+          businessDate: {
+            ...(dateFrom ? { gte: new Date(dateFrom) } : {}),
+            ...(dateTo ? { lte: new Date(dateTo) } : {}),
+          },
+        }
+      : {},
     orderBy: { businessDate: 'desc' },
     take: 100,
   });
 
   // Fetch completed sales directly (always available, even without closing)
   const sales = await prisma.sale.findMany({
-    where: { status: 'COMPLETED' },
+    where: saleWhere,
     include: {
       payments: true,
     },
@@ -51,7 +73,8 @@ export default async function ReportsPage() {
     } else if (period === 'weekly') {
       const day = date.getDay();
       const diff = date.getDate() - day;
-      const startOfWeek = new Date(date.setDate(diff));
+      const startOfWeek = new Date(date);
+      startOfWeek.setDate(diff);
       key = startOfWeek.toISOString().slice(0, 10);
     } else {
       key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -75,7 +98,8 @@ export default async function ReportsPage() {
     } else if (period === 'weekly') {
       const day = date.getDay();
       const diff = date.getDate() - day;
-      const startOfWeek = new Date(date.setDate(diff));
+      const startOfWeek = new Date(date);
+      startOfWeek.setDate(diff);
       key = startOfWeek.toISOString().slice(0, 10);
     } else {
       key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -108,24 +132,54 @@ export default async function ReportsPage() {
   const grandGrossProfit = entries.reduce((s, e) => s.add(e.grossProfit), new Decimal(0));
   const grandClosedDays = entries.reduce((s, e) => s + e.closedDays, 0);
 
+  function buildUrl(newPeriod: string) {
+    const params = new URLSearchParams();
+    params.set('period', newPeriod);
+    if (dateFrom) params.set('dateFrom', dateFrom);
+    if (dateTo) params.set('dateTo', dateTo);
+    return `/admin/reports?${params.toString()}`;
+  }
+
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Reports</h1>
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4">
-        <div className="flex gap-2">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 flex flex-col md:flex-row gap-4 items-end">
+        <div className="flex gap-2 flex-wrap">
           {PERIODS.map(p => (
-            <button
+            <a
               key={p.value}
+              href={buildUrl(p.value)}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 period === p.value
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700'
               }`}
             >
               {p.label}
-            </button>
+            </a>
           ))}
+        </div>
+
+        <div className="flex gap-2 flex-wrap w-full md:w-auto">
+          <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">From</label>
+          <input
+            type="date"
+            defaultValue={dateFrom ?? ''}
+            className="rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+          />
+          <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">To</label>
+          <input
+            type="date"
+            defaultValue={dateTo ?? ''}
+            className="rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+          />
+          <a
+            href={buildUrl(period)}
+            className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700"
+          >
+            Apply
+          </a>
         </div>
       </div>
 
