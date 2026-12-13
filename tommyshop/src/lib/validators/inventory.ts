@@ -13,15 +13,13 @@ const nonNegativeDecimalString = z
 export const CreatePurchaseItemSchema = z.object({
   itemId: z.string().uuid(),
   qty: positiveDecimalString,
-  unitCost: positiveDecimalString,
+  unitPrice: positiveDecimalString,
 });
 
 export const CreatePurchaseSchema = z.object({
-  supplierId: z.string().uuid().optional(),
   purchaseDate: z.string().date(),
   items: z.array(CreatePurchaseItemSchema).min(1, 'At least one item required'),
   note: z.string().optional(),
-  amountPaid: nonNegativeDecimalString.optional(),
 });
 
 export const WasteSchema = z.object({

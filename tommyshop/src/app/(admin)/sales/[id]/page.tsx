@@ -1,4 +1,4 @@
-import { requireRole } from '@/lib/auth';
+﻿import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
@@ -6,7 +6,6 @@ import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import { notFound } from 'next/navigation';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 import { VoidButton } from './VoidButton';
 
 interface Props { params: Promise<{ id: string }> }
@@ -36,7 +35,7 @@ export default async function SaleDetailPage({ params }: Props) {
   return (
     <div className="max-w-3xl mx-auto space-y-6 p-4 md:p-0">
       <div className="flex items-center gap-3">
-        <Link href="/admin/sales" className="text-zinc-500 text-sm">← Sales</Link>
+        <a href="/sales" className="text-zinc-500 text-sm">← Sales</a>
         <h1 className="text-2xl font-bold">Sale #{sale.number}</h1>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
           sale.status === 'VOIDED' ? 'bg-zinc-100 text-zinc-500' : 'bg-green-100 text-green-700'

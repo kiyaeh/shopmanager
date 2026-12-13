@@ -4,7 +4,6 @@ import { AuthError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 
 export default async function SalesCustomersPage() {
   try { await requireRole('SALES'); }
@@ -50,10 +49,10 @@ export default async function SalesCustomersPage() {
                   <p className="text-xs text-zinc-500">outstanding</p>
                 </div>
                 {outstanding.gt(0) && (
-                  <Link href={`/sales/customers/${c.id}`}
+                  <a href={`/sales/customers/${c.id}`}
                     className="rounded-lg bg-green-600 text-white px-4 py-3 text-sm font-semibold min-h-[44px] flex items-center hover:bg-green-700 transition-colors">
                     Receive Payment
-                  </Link>
+                  </a>
                 )}
               </div>
             </div>

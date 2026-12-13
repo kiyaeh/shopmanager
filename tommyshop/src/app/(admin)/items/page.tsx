@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
@@ -23,12 +22,12 @@ export default async function ItemsPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Items</h1>
-        <Link
+        <a
           href="/items/new"
           className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
         >
           + Add Item
-        </Link>
+        </a>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
@@ -106,12 +105,12 @@ export default async function ItemsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <Link
+                    <a
                       href={`/items/${item.id}`}
                       className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
                     >
                       Edit
-                    </Link>
+                    </a>
                   </td>
                 </tr>
               );

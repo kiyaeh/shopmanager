@@ -1,9 +1,6 @@
 import { requireRole } from '@/lib/auth';
-import { EthiopianDateProvider } from '@/components/providers/EthiopianDateProvider';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
-import { LogoutButton } from '@/components/ui/LogoutButton';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole('ADMIN').catch((err: unknown) => {
@@ -26,7 +23,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ];
 
   return (
-    <EthiopianDateProvider>
       <div className="min-h-screen flex bg-zinc-50 dark:bg-zinc-950">
         {/* Sidebar */}
         <aside className="hidden md:flex flex-col w-56 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 fixed h-full z-10">
@@ -36,19 +32,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
           <nav className="flex-1 overflow-y-auto py-2">
             {navItems.map(({ href, label, icon }) => (
-              <Link
+              <a
                 key={href}
                 href={href}
                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
               >
                 <span>{icon}</span>
                 <span>{label}</span>
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="border-t border-zinc-200 dark:border-zinc-800 py-2">
             <div className="px-4 py-2 text-xs text-zinc-400">{profile?.username ?? 'admin'}</div>
-            <LogoutButton />
+
           </div>
         </aside>
 
@@ -63,6 +59,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </main>
         </div>
       </div>
-    </EthiopianDateProvider>
   );
 }

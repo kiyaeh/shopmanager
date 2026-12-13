@@ -1,0 +1,128 @@
+
+> tommyshop@0.1.0 dev
+> next dev
+
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.25.224.1:3000
+- Environments: .env.local, .env
+✓ Ready in 2.8s
+✓ Running next.config.ts took 186ms
+
+○ Compiling / ...
+ GET / 200 in 1991ms (next.js: 1069ms, application-code: 921ms)
+ GET /login 200 in 498ms (next.js: 230ms, application-code: 267ms)
+Error [AuthApiError]: Invalid Refresh Token: Refresh Token Not Found
+    at ignore-listed frames {
+  __isAuthError: true,
+  status: 400,
+  code: 'refresh_token_not_found'
+}
+Error [AuthApiError]: Invalid Refresh Token: Refresh Token Not Found
+    at ignore-listed frames {
+  __isAuthError: true,
+  status: 400,
+  code: 'refresh_token_not_found'
+}
+ POST /login 200 in 2.9s (next.js: 6ms, application-code: 2.9s)
+  └─ ƒ signInAction({}) in 2011ms src/app/(auth)/login/actions.ts
+ GET / 200 in 228ms (next.js: 5ms, application-code: 222ms)
+ GET /login 200 in 178ms (next.js: 7ms, application-code: 171ms)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+⨯ TypeError: sale.items is not iterable
+    at <unknown> (src\app\(admin)\dashboard\page.tsx:270:41)
+    at Array.reduce (<anonymous>)
+    at <unknown> (src\app\(admin)\dashboard\page.tsx:268:41)
+    at Function.from (<anonymous>)
+    at DashboardPage (src\app\(admin)\dashboard\page.tsx:255:22)
+  268 |                 const profit = daySales.reduce((s, sale) => {
+  269 |                   let p = new Decimal(0);
+> 270 |                   for (const si of sale.items) {
+      |                                         ^
+  271 |                     p = p.add(new Decimal(si.qty.toString()).mul(new Decimal(si.unitPrice.toString()).sub(si.unitCost.toString())));
+  272 |                   }
+  273 |                   return s.add(p); {
+  digest: '2046895718'
+}
+ GET /dashboard 200 in 4.8s (next.js: 136ms, application-code: 4.6s)
+ POST /login 200 in 8.9s (next.js: 8ms, application-code: 8.9s)
+  └─ ƒ signInAction({}) in 2543ms src/app/(auth)/login/actions.ts
+✓ Compiled in 243ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 239ms (next.js: 25ms, application-code: 214ms)
+ GET /dashboard 200 in 4.7s (next.js: 17ms, application-code: 4.7s)
+⨯ The directory at "C:\Users\Hp\Desktop\projects\shopmanager\tommyshop\.next\dev" was deleted.
+
+Deleting this directory removes caches and will cause slower performance.
+
+Deleting this directory while Next.js is running can lead to undefined behavior. Restarting the server to recover...
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.25.224.1:3000
+- Environments: .env.local, .env
+✓ Ready in 2.8s
+✓ Running next.config.ts took 185ms
+
+○ Compiling /login ...
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 4.3s (next.js: 1100ms, application-code: 3.2s)
+ GET /dashboard 200 in 7.5s (next.js: 166ms, application-code: 7.3s)
+ GET /admin/inventory/purchases 404 in 1266ms (next.js: 1040ms, application-code: 226ms)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /dashboard 200 in 5.3s (next.js: 6ms, application-code: 5.3s)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /transfers 200 in 4.2s (next.js: 333ms, application-code: 3.9s)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /sales 200 in 2.7s (next.js: 60ms, application-code: 2.6s)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /inventory 200 in 1413ms (next.js: 109ms, application-code: 1304ms)
+ GET /admin/inventory/purchases 404 in 449ms (next.js: 262ms, application-code: 187ms)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /inventory 200 in 2.3s (next.js: 9ms, application-code: 2.2s)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /reports 200 in 1719ms (next.js: 68ms, application-code: 1651ms)
+ GET /admin/reports?period=weekly 404 in 170ms (next.js: 42ms, application-code: 128ms)
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /reports 200 in 1417ms (next.js: 24ms, application-code: 1393ms)
+✓ Compiled in 248ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 210ms (next.js: 8ms, application-code: 202ms)
+ GET /reports 200 in 2.7s (next.js: 15ms, application-code: 2.7s)
+✓ Compiled in 292ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 245ms (next.js: 16ms, application-code: 230ms)
+ GET /reports 200 in 2.4s (next.js: 8ms, application-code: 2.4s)
+✓ Compiled in 451ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 436ms (next.js: 36ms, application-code: 399ms)
+ GET /reports 200 in 1321ms (next.js: 10ms, application-code: 1311ms)
+✓ Compiled in 222ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 261ms (next.js: 13ms, application-code: 248ms)
+ GET /reports 200 in 1971ms (next.js: 12ms, application-code: 1959ms)
+✓ Compiled in 396ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 386ms (next.js: 139ms, application-code: 248ms)
+ GET /reports 200 in 1503ms (next.js: 20ms, application-code: 1482ms)
+✓ Compiled in 223ms
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and may not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server.
+ GET /login 200 in 205ms (next.js: 7ms, application-code: 198ms)
+ GET /reports 200 in 2.7s (next.js: 11ms, application-code: 2.7s)
+
+C:\Users\Hp\Desktop\projects\shopmanager\tommyshop>

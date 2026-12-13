@@ -1,7 +1,5 @@
 import { requireRole } from '@/lib/auth';
-import { EthiopianDateProvider } from '@/components/providers/EthiopianDateProvider';
 import { SyncBadge } from '@/components/sales/SyncBadge';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
 import { LogoutButton } from '@/components/ui/LogoutButton';
@@ -15,8 +13,7 @@ export default async function SalesLayout({ children }: { children: React.ReactN
   });
 
   return (
-    <EthiopianDateProvider>
-      <div className="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950">
         {/* Header */}
         <header className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-4 h-14 flex items-center justify-between">
           <span className="font-bold text-lg">Tommy Market</span>
@@ -40,7 +37,7 @@ export default async function SalesLayout({ children }: { children: React.ReactN
             { href: '/sales/customers', label: 'Customers', icon: '👥' },
             { href: '/end-of-day', label: 'End Day', icon: '✅' },
           ].map(({ href, label, icon, prominent }) => (
-            <Link
+            <a
               key={href}
               href={href}
               className={`flex-1 flex flex-col items-center justify-center min-h-[56px] px-2 py-2 text-xs transition-colors ${
@@ -51,10 +48,9 @@ export default async function SalesLayout({ children }: { children: React.ReactN
             >
               <span className={`text-xl mb-0.5 ${prominent ? 'text-white' : ''}`}>{icon}</span>
               <span className={`font-medium ${prominent ? 'text-white' : ''}`}>{label}</span>
-            </Link>
+            </a>
           ))}
         </nav>
       </div>
-    </EthiopianDateProvider>
   );
 }

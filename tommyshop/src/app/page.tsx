@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 export default function LandingPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 flex flex-col">
@@ -9,12 +7,12 @@ export default function LandingPage() {
           <span className="text-2xl">🛒</span>
           <span className="text-white font-bold text-xl tracking-tight">Tommy Market</span>
         </div>
-        <Link
+        <a
           href="/login"
           className="rounded-lg bg-white text-zinc-900 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 transition-colors"
         >
           Sign In
-        </Link>
+        </a>
       </nav>
 
       {/* Hero */}
@@ -35,12 +33,12 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
+            <a
               href="/login"
               className="rounded-xl bg-indigo-600 text-white px-8 py-4 text-base font-bold hover:bg-indigo-500 transition-colors min-h-[52px] flex items-center justify-center"
             >
               Get Started →
-            </Link>
+            </a>
             <a
               href="#features"
               className="rounded-xl border border-zinc-600 text-zinc-300 px-8 py-4 text-base font-medium hover:border-zinc-400 hover:text-white transition-colors min-h-[52px] flex items-center justify-center"
@@ -79,12 +77,12 @@ export default function LandingPage() {
         <div className="max-w-xl mx-auto space-y-6">
           <h2 className="text-2xl font-bold text-white">Ready to get started?</h2>
           <p className="text-zinc-400">Sign in with your username and password provided by your admin.</p>
-          <Link
+          <a
             href="/login"
             className="inline-flex rounded-xl bg-indigo-600 text-white px-8 py-4 text-base font-bold hover:bg-indigo-500 transition-colors"
           >
             Sign In to Tommy Market
-          </Link>
+          </a>
         </div>
       </section>
 

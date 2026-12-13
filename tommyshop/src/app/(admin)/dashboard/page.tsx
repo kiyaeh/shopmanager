@@ -1,11 +1,10 @@
-import { requireRole } from '@/lib/auth';
+﻿import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 
 export default async function DashboardPage() {
   try {
@@ -60,7 +59,7 @@ export default async function DashboardPage() {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
     recentSales = (await prisma.sale.findMany({
       where: { businessDate: { gte: sevenDaysAgo }, status: 'COMPLETED' },
-      include: { payments: true },
+      include: { payments: true, items: true },
       orderBy: { businessDate: 'asc' },
     })) as unknown as SaleWithRelations[];
   } catch (err) {
@@ -132,19 +131,19 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Link
-            href="/admin/transfers"
+          <a
+            href="/transfers"
             className={`px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-lg transition-all hover:scale-105 ${pendingTransfers > 0 ? 'bg-red-600' : 'bg-indigo-600'} flex items-center gap-2`}
           >
             {pendingTransfers > 0 ? '🚨' : '💸'}
             {pendingTransfers > 0 ? `${pendingTransfers} Pending` : 'Transfers'}
-          </Link>
-          <Link
-            href="/admin/inventory/purchases"
+          </a>
+          <a
+            href="/inventory/purchases"
             className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all hover:scale-105 bg-zinc-900 dark:bg-zinc-700 flex items-center gap-2"
           >
             📦 Purchases
-          </Link>
+          </a>
         </div>
       </div>
 
@@ -174,18 +173,18 @@ export default async function DashboardPage() {
       <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Quick Actions</h2>
-          <Link href="/admin/reports" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+          <a href="/reports" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
             View All Reports →
-          </Link>
+          </a>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: 'Record Sale', href: '/sales', icon: '🛒', color: 'bg-indigo-600' },
-            { label: 'Record Purchase', href: '/admin/inventory/purchases', icon: '📦', color: 'bg-emerald-600' },
-            { label: 'Verify Transfers', href: '/admin/transfers', icon: '✅', color: 'bg-blue-600' },
-            { label: 'Close Day', href: '/admin/reports', icon: '📅', color: 'bg-amber-600' },
+            { label: 'Record Purchase', href: '/inventory/purchases', icon: '📦', color: 'bg-emerald-600' },
+            { label: 'Verify Transfers', href: '/transfers', icon: '✅', color: 'bg-blue-600' },
+            { label: 'Close Day', href: '/reports', icon: '📅', color: 'bg-amber-600' },
           ].map((action) => (
-            <Link
+            <a
               key={action.label}
               href={action.href}
               className="rounded-xl p-5 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all flex flex-col items-center gap-3 group"
@@ -196,7 +195,7 @@ export default async function DashboardPage() {
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                 {action.label}
               </span>
-            </Link>
+            </a>
           ))}
         </div>
       </div>
@@ -209,9 +208,9 @@ export default async function DashboardPage() {
             <p className="text-xs text-amber-600 dark:text-amber-400">
               {pendingTransfers} transfer payment(s) awaiting verification.
             </p>
-            <Link href="/admin/transfers" className="mt-3 inline-block text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline">
+            <a href="/transfers" className="mt-3 inline-block text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline">
               Verify now →
-            </Link>
+            </a>
           </div>
         )}
         {lowStockItems > 0 && (
@@ -220,9 +219,9 @@ export default async function DashboardPage() {
             <p className="text-xs text-orange-600 dark:text-orange-400">
               {lowStockItems} item(s) at or below reorder level.
             </p>
-            <Link href="/admin/inventory" className="mt-3 inline-block text-xs font-semibold text-orange-700 dark:text-orange-300 hover:underline">
+            <a href="/inventory" className="mt-3 inline-block text-xs font-semibold text-orange-700 dark:text-orange-300 hover:underline">
               View inventory →
-            </Link>
+            </a>
           </div>
         )}
         {openOldDays > 0 && (
@@ -231,9 +230,9 @@ export default async function DashboardPage() {
             <p className="text-xs text-rose-600 dark:text-rose-400">
               {openOldDays} previous day(s) still open.
             </p>
-            <Link href="/admin/reports" className="mt-3 inline-block text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline">
+            <a href="/reports" className="mt-3 inline-block text-xs font-semibold text-rose-700 dark:text-rose-300 hover:underline">
               Close days →
-            </Link>
+            </a>
           </div>
         )}
       </div>

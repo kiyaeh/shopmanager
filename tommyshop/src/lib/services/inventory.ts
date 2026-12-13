@@ -27,16 +27,15 @@ export async function recordPurchase(
 
   // Compute totalCost
   const totalCost = input.items.reduce(
-    (s, i) => s.add(new Decimal(i.qty).mul(new Decimal(i.unitCost))),
+    (s, i) => s.add(new Decimal(i.qty).mul(new Decimal(i.unitPrice))),
     new Decimal(0)
   );
 
   const purchase = await tx.purchase.create({
     data: {
-      supplierId: input.supplierId ?? null,
       purchaseDate,
       totalCost,
-      amountPaid: input.amountPaid ? new Decimal(input.amountPaid) : new Decimal(0),
+      amountPaid: new Decimal(0),
       note: input.note ?? null,
       createdById: adminId,
     },
@@ -44,15 +43,15 @@ export async function recordPurchase(
 
   for (const line of input.items) {
     const qty = new Decimal(line.qty);
-    const unitCost = new Decimal(line.unitCost);
-    const lineTotal = qty.mul(unitCost);
+    const unitPrice = new Decimal(line.unitPrice);
+    const lineTotal = qty.mul(unitPrice);
 
     await tx.purchaseItem.create({
       data: {
         purchaseId: purchase.id,
         itemId: line.itemId,
         qty,
-        unitCost,
+        unitCost: unitPrice,
         lineTotal,
       },
     });
@@ -63,7 +62,7 @@ export async function recordPurchase(
         itemId: line.itemId,
         type: 'PURCHASE',
         qty,
-        unitCost,
+        unitCost: unitPrice,
         refType: 'Purchase',
         refId: purchase.id,
         businessDate: purchaseDate,
@@ -75,7 +74,7 @@ export async function recordPurchase(
     const item = await tx.item.findUniqueOrThrow({ where: { id: line.itemId } });
     const oldQty = new Decimal(item.stockQty.toString());
     const oldAvg = new Decimal(item.avgCost.toString());
-    const newAvg = computeNewAvgCost(oldQty, oldAvg, qty, unitCost);
+    const newAvg = computeNewAvgCost(oldQty, oldAvg, qty, unitPrice);
     const newStock = oldQty.add(qty);
 
     const before = { avgCost: oldAvg.toFixed(4), stockQty: oldQty.toFixed(3) };

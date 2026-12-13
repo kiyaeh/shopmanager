@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic';
+﻿export const dynamic = 'force-dynamic';
 
 import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
+import { FilterBar } from '@/components/ui/FilterBar';
 
 interface ReportPeriod {
   value: string;
@@ -23,14 +23,15 @@ const PERIODS: ReportPeriod[] = [
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   try { await requireRole('ADMIN'); }
   catch (err) { if (err instanceof AuthError) redirect('/login'); throw err; }
 
-  const period = (searchParams.period as string) || 'daily';
-  const dateFrom = (searchParams.dateFrom as string) || undefined;
-  const dateTo = (searchParams.dateTo as string) || undefined;
+  const params = await searchParams;
+  const period = (params.period as string) || 'daily';
+  const dateFrom = (params.dateFrom as string) || undefined;
+  const dateTo = (params.dateTo as string) || undefined;
 
   const saleWhere: { status?: 'COMPLETED' | 'VOIDED'; businessDate?: { gte?: Date; lte?: Date } } = { status: 'COMPLETED' };
 
@@ -137,7 +138,7 @@ export default async function ReportsPage({
     params.set('period', newPeriod);
     if (dateFrom) params.set('dateFrom', dateFrom);
     if (dateTo) params.set('dateTo', dateTo);
-    return `/admin/reports?${params.toString()}`;
+    return `/reports?${params.toString()}`;
   }
 
   return (
@@ -230,9 +231,9 @@ export default async function ReportsPage({
                 <td className="px-4 py-3 text-right text-indigo-600">{formatETB(entry.grossProfit.toString())}</td>
                 <td className="px-4 py-3 text-center">
                   {period === 'daily' && entry.closedDays > 0 && (
-                    <Link href={`/admin/reports/${entry.period}`} className="text-xs text-indigo-600 hover:text-indigo-800">
+                    <a href={`/reports/${entry.period}`} className="text-xs text-indigo-600 hover:text-indigo-800">
                       View →
-                    </Link>
+                    </a>
                   )}
                 </td>
               </tr>

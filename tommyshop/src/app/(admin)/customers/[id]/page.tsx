@@ -1,4 +1,4 @@
-import { requireRole } from '@/lib/auth';
+﻿import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
@@ -6,7 +6,6 @@ import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import { notFound } from 'next/navigation';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 import { updateCreditSettingsAction, writeOffDebtAction } from '../actions';
 import { WriteOffForm } from './WriteOffForm';
 
@@ -56,7 +55,7 @@ export default async function CustomerDetailPage({ params }: Props) {
   return (
     <div className="max-w-3xl mx-auto space-y-6 p-4 md:p-0">
       <div className="flex items-center gap-3">
-        <Link href="/admin/customers" className="text-zinc-500 hover:text-zinc-700 text-sm">← Customers</Link>
+        <a href="/customers" className="text-zinc-500 hover:text-zinc-700 text-sm">← Customers</a>
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{customer.name}</h1>
       </div>
 

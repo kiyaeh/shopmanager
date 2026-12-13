@@ -6,7 +6,6 @@ import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import { notFound } from 'next/navigation';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 import { DebtPaymentForm } from './DebtPaymentForm';
 
 interface Props { params: Promise<{ id: string }> }
@@ -36,7 +35,7 @@ export default async function SalesCustomerDetailPage({ params }: Props) {
   return (
     <div className="p-4 space-y-5">
       <div className="flex items-center gap-3">
-        <Link href="/sales/customers" className="text-zinc-500 text-sm min-h-[44px] flex items-center">← Back</Link>
+        <a href="/sales/customers" className="text-zinc-500 text-sm min-h-[44px] flex items-center">← Back</a>
         <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{customer.name}</h1>
       </div>
 

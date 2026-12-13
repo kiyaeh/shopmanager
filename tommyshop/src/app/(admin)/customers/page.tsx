@@ -4,7 +4,6 @@ import { AuthError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 import { createCustomerAction } from './actions';
 
 export default async function CustomersPage() {
@@ -88,10 +87,10 @@ export default async function CustomersPage() {
                     {formatETB(c.creditLimit.toString())} ETB
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <Link href={`/admin/customers/${c.id}`}
+                    <a href={`/admin/customers/${c.id}`}
                       className="text-xs text-indigo-600 hover:text-indigo-800">
                       View →
-                    </Link>
+                    </a>
                   </td>
                 </tr>
               );

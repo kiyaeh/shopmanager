@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+﻿import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { formatETB } from '@/lib/money';
@@ -37,12 +36,12 @@ export default async function ItemDetailPage({ params }: Props) {
     <div className="max-w-3xl mx-auto space-y-8">
       {/* Back link */}
       <div>
-        <Link
-          href="/admin/items"
+        <a
+          href="/items"
           className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
         >
           ← Back to Items
-        </Link>
+        </a>
       </div>
 
       {/* Header */}

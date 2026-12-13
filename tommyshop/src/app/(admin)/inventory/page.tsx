@@ -1,20 +1,21 @@
-import { requireRole } from '@/lib/auth';
+﻿import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
+import { FilterBar } from '@/components/ui/FilterBar';
 import { WasteForm } from './WasteForm';
 
 export default async function InventoryPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   await requireRole('ADMIN');
 
-  const search = (searchParams.search as string) || '';
-  const lowStock = (searchParams.lowStock as string) || '';
-  const sort = (searchParams.sort as string) || 'name_asc';
+  const params = await searchParams;
+  const search = (params.search as string) || '';
+  const lowStock = (params.lowStock as string) || '';
+  const sort = (params.sort as string) || 'name_asc';
 
   const [sortField, sortDir] = sort.split('_') as ['name' | 'stockQty' | 'sellPrice', 'asc' | 'desc'];
 
@@ -43,48 +44,37 @@ export default async function InventoryPage({
     return `/admin/inventory?${params.toString()}`;
   }
 
-  function filterUrl(key: string, value: string) {
-    const params = new URLSearchParams();
-    if (search) params.set('search', search);
-    if (sort) params.set('sort', sort);
-    params.set(key, value);
-    return `/admin/inventory?${params.toString()}`;
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Inventory</h1>
         <div className="flex gap-3">
-          <Link href="/admin/inventory/stock-counts" className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800">
+          <a href="/inventory/stock-counts" className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800">
             Stock Count
-          </Link>
-          <Link href="/admin/inventory/purchases" className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
+          </a>
+          <a href="/inventory/purchases" className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700">
             + Record Purchase
-          </Link>
+          </a>
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 flex flex-col md:flex-row gap-4 items-end">
-        <div className="flex gap-2 flex-wrap w-full">
-          <input
-            type="text"
-            defaultValue={search}
-            placeholder="Search item name…"
-            className="flex-1 min-w-[200px] rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <a
-            href={filterUrl('lowStock', lowStock ? '' : '1')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              lowStock
-                ? 'bg-amber-100 text-amber-700 border-amber-200'
-                : 'border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-            }`}
-          >
-            {lowStock ? 'Show All' : 'Low Stock Only'}
-          </a>
-          <a href="/admin/inventory" className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</a>
-        </div>
+      <FilterBar
+        pagePath="/inventory"
+        initialSearch={search}
+        initialDateFrom=""
+        initialDateTo=""
+        initialStatus={lowStock ? 'lowStock' : ''}
+        showStatus={false}
+      />
+
+      <div className="flex gap-2">
+        <a
+          href={`/inventory?${new URLSearchParams({ search, sort, lowStock: lowStock ? '' : '1' }).toString()}`}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${lowStock ? 'bg-amber-100 text-amber-700 border-amber-200' : 'border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}
+        >
+          {lowStock ? 'Show All' : 'Low Stock Only'}
+        </a>
+        <a href="/inventory" className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</a>
       </div>
 
       <WasteForm items={items.map(i => ({ id: i.id, name: i.name, unit: i.unit }))} />
@@ -145,12 +135,12 @@ export default async function InventoryPage({
                     {formatETB(item.sellPrice.toString())}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <Link
+                    <a
                       href={`/admin/inventory/${item.id}/movements`}
                       className="text-xs text-indigo-600 hover:text-indigo-800"
                     >
                       View
-                    </Link>
+                    </a>
                   </td>
                 </tr>
               );

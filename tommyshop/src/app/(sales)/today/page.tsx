@@ -4,7 +4,6 @@ import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
-import Link from 'next/link';
 import Decimal from 'decimal.js';
 
 export default async function TodayPage() {
@@ -45,12 +44,12 @@ export default async function TodayPage() {
             {formatEthiopian(today)}
           </p>
         </div>
-        <Link
+        <a
           href="/sales/new"
           className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white min-h-[44px] flex items-center hover:bg-indigo-700 transition-colors"
         >
           + New Sale
-        </Link>
+        </a>
       </div>
 
       {/* Totals */}

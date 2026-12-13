@@ -7,21 +7,22 @@ import { prisma } from '@/lib/prisma';
 import { formatETB } from '@/lib/money';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
+import { FilterBar } from '@/components/ui/FilterBar';
 
 export default async function AdminSalesPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   try { await requireRole('ADMIN'); }
   catch (err) { if (err instanceof AuthError) redirect('/login'); throw err; }
 
-  const search = (searchParams.search as string) || '';
-  const status = (searchParams.status as string) || '';
-  const dateFrom = (searchParams.dateFrom as string) || undefined;
-  const dateTo = (searchParams.dateTo as string) || undefined;
-  const sort = (searchParams.sort as string) || 'createdAt_desc';
+  const params = await searchParams;
+  const search = (params.search as string) || '';
+  const status = (params.status as string) || '';
+  const dateFrom = (params.dateFrom as string) || undefined;
+  const dateTo = (params.dateTo as string) || undefined;
+  const sort = (params.sort as string) || 'createdAt_desc';
 
   const [sortField, sortDir] = sort.split('_') as ['number' | 'createdAt' | 'businessDate' | 'total', 'asc' | 'desc'];
 
@@ -65,57 +66,18 @@ export default async function AdminSalesPage({
     return `/admin/sales?${params.toString()}`;
   }
 
-  function filterUrl(key: string, value: string) {
-    const params = new URLSearchParams();
-    if (search) params.set('search', search);
-    if (status && key !== 'status') params.set('status', status);
-    if (dateFrom) params.set('dateFrom', dateFrom);
-    if (dateTo) params.set('dateTo', dateTo);
-    params.set(key, value);
-    return `/admin/sales?${params.toString()}`;
-  }
-
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Sales</h1>
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 flex flex-col md:flex-row gap-4 items-end">
-        <div className="flex gap-2 flex-wrap w-full">
-          <input
-            type="text"
-            defaultValue={search}
-            placeholder="Search customer name…"
-            className="flex-1 min-w-[200px] rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <select
-            defaultValue={status}
-            className="rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="">All Status</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="VOIDED">Voided</option>
-          </select>
-          <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">From</label>
-          <input
-            type="date"
-            defaultValue={dateFrom ?? ''}
-            className="rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-          />
-          <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">To</label>
-          <input
-            type="date"
-            defaultValue={dateTo ?? ''}
-            className="rounded border border-zinc-300 dark:border-zinc-600 px-3 py-2 text-sm bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-          />
-          <a
-            href={filterUrl('status', status || '')}
-            className="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm font-medium hover:bg-indigo-700"
-          >
-            Apply
-          </a>
-          <a href="/admin/sales" className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset</a>
-        </div>
-      </div>
+      <FilterBar
+        pagePath="/sales"
+        initialSearch={search}
+        initialDateFrom={dateFrom ?? ''}
+        initialDateTo={dateTo ?? ''}
+        initialStatus={status}
+        showStatus
+      />
 
       <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-x-auto">
         <table className="w-full text-sm">
@@ -172,10 +134,10 @@ export default async function AdminSalesPage({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <Link href={`/admin/sales/${sale.id}`}
+                    <a href={`/admin/sales/${sale.id}`}
                       className="text-xs text-indigo-600 hover:text-indigo-800">
                       View
-                    </Link>
+                    </a>
                   </td>
                 </tr>
               );

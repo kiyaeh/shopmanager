@@ -1,9 +1,8 @@
-import { requireRole } from '@/lib/auth';
+﻿import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatEthiopian } from '@/lib/ethiopian-date';
 import { notFound } from 'next/navigation';
 import Decimal from 'decimal.js';
-import Link from 'next/link';
 
 interface Props { params: Promise<{ itemId: string }> }
 
@@ -33,7 +32,7 @@ export default async function MovementsPage({ params }: Props) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <Link href="/admin/inventory" className="text-zinc-500 hover:text-zinc-700 text-sm">← Inventory</Link>
+        <a href="/inventory" className="text-zinc-500 hover:text-zinc-700 text-sm">← Inventory</a>
         <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
           {item.name} — Movements
         </h1>

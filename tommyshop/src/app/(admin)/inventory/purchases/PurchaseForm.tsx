@@ -3,11 +3,10 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { recordPurchaseAction } from '../actions';
 
-interface Supplier { id: string; name: string; }
 interface ItemOption { id: string; name: string; unit: string; }
-interface LineItem { itemId: string; name: string; unit: string; qty: string; unitCost: string; }
+interface LineItem { itemId: string; name: string; qty: string; amount: string; }
 
-export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; items: ItemOption[] }) {
+export function PurchaseForm({ items }: { items: ItemOption[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -18,7 +17,7 @@ export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; item
   const dateStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 
   function addLine() {
-    setLines(prev => [...prev, { itemId: '', name: '', unit: '', qty: '', unitCost: '' }]);
+    setLines(prev => [...prev, { itemId: '', name: '', qty: '', amount: '' }]);
   }
 
   function updateLine(idx: number, field: keyof LineItem, value: string) {
@@ -26,7 +25,7 @@ export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; item
       const updated = [...prev];
       if (field === 'itemId') {
         const item = items.find(i => i.id === value);
-        updated[idx] = { ...updated[idx], itemId: value, name: item?.name ?? '', unit: item?.unit ?? '' };
+        updated[idx] = { ...updated[idx], itemId: value, name: item?.name ?? '' } as LineItem;
       } else {
         updated[idx] = { ...updated[idx], [field]: value };
       }
@@ -42,11 +41,9 @@ export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; item
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const input = {
-      supplierId: (fd.get('supplierId') as string) || undefined,
       purchaseDate: fd.get('purchaseDate') as string,
       note: (fd.get('note') as string) || undefined,
-      amountPaid: (fd.get('amountPaid') as string) || undefined,
-      items: lines.map(l => ({ itemId: l.itemId, qty: l.qty, unitCost: l.unitCost })),
+      items: lines.map(l => ({ itemId: l.itemId, qty: l.qty, unitPrice: l.amount })),
     };
     setError(null);
     startTransition(async () => {
@@ -74,21 +71,9 @@ export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; item
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-zinc-600 mb-1">Supplier (optional)</label>
-          <select name="supplierId" className="w-full rounded border border-zinc-300 px-3 py-2 text-sm bg-white dark:bg-zinc-800">
-            <option value="">No supplier</option>
-            {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </div>
-        <div>
           <label className="block text-xs font-medium text-zinc-600 mb-1">Purchase Date</label>
           <input name="purchaseDate" type="date" defaultValue={dateStr} required
             className="w-full rounded border border-zinc-300 px-3 py-2 text-sm bg-white dark:bg-zinc-800" />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-zinc-600 mb-1">Amount Paid (ETB)</label>
-          <input name="amountPaid" type="number" step="0.01" min="0"
-            className="w-full rounded border border-zinc-300 px-3 py-2 text-sm bg-white dark:bg-zinc-800" placeholder="0.00" />
         </div>
         <div>
           <label className="block text-xs font-medium text-zinc-600 mb-1">Note</label>
@@ -117,8 +102,8 @@ export function PurchaseForm({ suppliers, items }: { suppliers: Supplier[]; item
                 className="w-full rounded border border-zinc-300 px-2 py-2 text-sm bg-white dark:bg-zinc-800" />
             </div>
             <div className="w-28">
-              <input value={line.unitCost} onChange={e => updateLine(idx, 'unitCost', e.target.value)}
-                type="number" step="0.01" min="0.01" required placeholder="Unit cost"
+              <input value={line.amount} onChange={e => updateLine(idx, 'amount', e.target.value)}
+                type="number" step="0.01" min="0" required placeholder="Amount (ETB)"
                 className="w-full rounded border border-zinc-300 px-2 py-2 text-sm bg-white dark:bg-zinc-800" />
             </div>
             <button type="button" onClick={() => removeLine(idx)} className="text-red-500 text-xs min-h-[36px] min-w-[36px] flex items-center justify-center">✕</button>
