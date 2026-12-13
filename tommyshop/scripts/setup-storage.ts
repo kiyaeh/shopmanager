@@ -38,53 +38,51 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const { supabaseAdmin } = await import('../src/lib/supabase/admin');
+async function main() {
+  const { supabaseAdmin } = await import('../src/lib/supabase/admin');
 
-type BucketConfig = {
-  name: string;
-  options: {
-    public: boolean;
-    fileSizeLimit?: number | null;
-    allowedMimeTypes?: string[];
+  type BucketConfig = {
+    name: string;
+    options: {
+      public: boolean;
+      fileSizeLimit?: number | null;
+      allowedMimeTypes?: string[];
+    };
   };
-};
 
-const buckets: BucketConfig[] = [
-  {
-    name: 'transfer-screenshots',
-    options: {
-      public: false,
-      fileSizeLimit: 5242880, // 5 MB
-      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  const buckets: BucketConfig[] = [
+    {
+      name: 'transfer-screenshots',
+      options: {
+        public: false,
+        fileSizeLimit: 5242880, // 5 MB
+        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+      },
     },
-  },
-  {
-    name: 'reports',
-    options: {
-      public: false,
-      fileSizeLimit: null,
+    {
+      name: 'reports',
+      options: {
+        public: false,
+        fileSizeLimit: null,
+      },
     },
-  },
-];
+  ];
 
-async function setupBucket(config: BucketConfig): Promise<void> {
-  const { name, options } = config;
-  const { error } = await supabaseAdmin.storage.createBucket(name, options);
+  async function setupBucket(config: BucketConfig): Promise<void> {
+    const { name, options } = config;
+    const { error } = await supabaseAdmin.storage.createBucket(name, options);
 
-  if (error) {
-    // Supabase returns a 409-equivalent error when the bucket already exists.
-    // The message contains "already exists" — treat this as a no-op.
-    if (error.message.toLowerCase().includes('already exists')) {
-      console.log(`✓ Bucket "${name}" already exists — skipping.`);
-      return;
+    if (error) {
+      if (error.message.toLowerCase().includes('already exists')) {
+        console.log(`✓ Bucket "${name}" already exists — skipping.`);
+        return;
+      }
+      throw new Error(`Failed to create bucket "${name}": ${error.message}`);
     }
-    throw new Error(`Failed to create bucket "${name}": ${error.message}`);
+
+    console.log(`✓ Bucket "${name}" created successfully (private).`);
   }
 
-  console.log(`✓ Bucket "${name}" created successfully (private).`);
-}
-
-async function main(): Promise<void> {
   console.log('Setting up Supabase Storage buckets…\n');
 
   for (const bucket of buckets) {
