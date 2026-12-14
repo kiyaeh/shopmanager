@@ -214,7 +214,6 @@ export async function deleteItem(formData: FormData) {
   revalidatePath('/items');
   revalidatePath('/admin/inventory');
   revalidatePath(`/admin/items/${itemId}`);
-  return { ok: true as const };
 }
 
 // ─── createItemAndRedirect ────────────────────────────────────────────────────
