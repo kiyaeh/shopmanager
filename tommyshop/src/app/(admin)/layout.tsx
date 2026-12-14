@@ -1,6 +1,7 @@
 import { requireRole } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { AuthError } from '@/lib/errors';
+import { LogoutButton } from '@/components/ui/LogoutButton';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole('ADMIN').catch((err: unknown) => {
@@ -44,7 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </nav>
           <div className="border-t border-zinc-200 dark:border-zinc-800 py-2">
             <div className="px-4 py-2 text-xs text-zinc-400">{profile?.username ?? 'admin'}</div>
-
+            <LogoutButton compact />
           </div>
         </aside>
 
