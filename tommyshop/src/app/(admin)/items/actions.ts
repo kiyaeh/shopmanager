@@ -175,6 +175,48 @@ export async function createItem(formData: FormData) {
   return { itemId: item.id };
 }
 
+// ─── deleteItem ─────────────────────────────────────────────────────────────
+// Hard-deletes if no transaction history exists; otherwise soft-deactivates.
+
+export async function deleteItem(formData: FormData) {
+  const admin = await requireRole('ADMIN');
+  const itemId = z.string().uuid().parse(formData.get('itemId'));
+
+  await prisma.$transaction(async (tx) => {
+    const item = await tx.item.findUniqueOrThrow({ where: { id: itemId } });
+
+    // Check for dependencies before deciding hard vs soft delete
+    const [saleItems, purchaseItems, movements] = await Promise.all([
+      tx.saleItem.count({ where: { itemId } }),
+      tx.purchaseItem.count({ where: { itemId } }),
+      tx.stockMovement.count({ where: { itemId } }),
+    ]);
+
+    const hasDependencies = saleItems > 0 || purchaseItems > 0 || movements > 0;
+
+    if (hasDependencies) {
+      // Soft delete: deactivate, keep history intact
+      await tx.item.update({ where: { id: itemId }, data: { isActive: false } });
+      await writeLog(tx, admin.id, 'ITEM_DELETE', 'Item', itemId,
+        { name: item.name, isActive: true },
+        { name: item.name, isActive: false, note: 'Soft-deleted — item has transaction history' }
+      );
+    } else {
+      // Hard delete: safe to remove entirely
+      await tx.item.delete({ where: { id: itemId } });
+      await writeLog(tx, admin.id, 'ITEM_DELETE', 'Item', itemId,
+        { name: item.name, isActive: true },
+        { name: item.name, hardDeleted: true }
+      );
+    }
+  });
+
+  revalidatePath('/items');
+  revalidatePath('/admin/inventory');
+  revalidatePath(`/admin/items/${itemId}`);
+  return { ok: true as const };
+}
+
 // ─── createItemAndRedirect ────────────────────────────────────────────────────
 // Used as a form action — creates the item and redirects to its detail page.
 
@@ -183,6 +225,6 @@ import { redirect } from 'next/navigation';
 export async function createItemAndRedirect(formData: FormData) {
   const result = await createItem(formData);
   if (result?.itemId) {
-    redirect(`/items/${result.itemId}`);
+    redirect(`/admin/items/${result.itemId}`);
   }
 }

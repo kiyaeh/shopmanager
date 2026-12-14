@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { formatETB } from '@/lib/money';
-import { createItemAndRedirect } from './actions';
+import { createItemAndRedirect, deleteItem } from './actions';
 import Decimal from 'decimal.js';
 
 export default async function ItemsPage() {
@@ -106,11 +106,26 @@ export default async function ItemsPage() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <a
-                      href={`/items/${item.id}`}
+                      href={`/admin/items/${item.id}`}
                       className="inline-flex items-center rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
                     >
                       Edit
                     </a>
+                    <form
+                      action={deleteItem}
+                      className="inline"
+                      onSubmit={() =>
+                        confirm(`Delete "${item.name}"? If it has sales history it will be deactivated instead of removed.`)
+                      }
+                    >
+                      <input type="hidden" name="itemId" value={item.id} />
+                      <button
+                        type="submit"
+                        className="rounded-md border border-red-200 dark:border-red-800 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      >
+                        Delete
+                      </button>
+                    </form>
                   </td>
                 </tr>
               );

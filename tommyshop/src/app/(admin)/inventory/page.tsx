@@ -118,7 +118,12 @@ export default async function InventoryPage({
               return (
                 <tr key={item.id} className={isLow ? 'bg-amber-50 dark:bg-amber-900/10' : 'bg-white dark:bg-zinc-900'}>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">{item.name}</p>
+                    <a
+                      href={`/inventory/${item.id}`}
+                      className="font-medium text-zinc-900 dark:text-zinc-100 hover:text-indigo-600 dark:hover:text-indigo-400"
+                    >
+                      {item.name}
+                    </a>
                     {item.nameAm && <p className="text-xs text-zinc-500">{item.nameAm}</p>}
                     {isLow && (
                       <span className="text-xs text-amber-600 font-medium">⚠ Low stock</span>
@@ -136,10 +141,16 @@ export default async function InventoryPage({
                   </td>
                   <td className="px-4 py-3 text-center">
                     <a
-                      href={`/admin/inventory/${item.id}/movements`}
-                      className="text-xs text-indigo-600 hover:text-indigo-800"
+                      href={`/inventory/${item.id}`}
+                      className="text-xs text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
                     >
                       View
+                    </a>
+                    <a
+                      href={`/admin/items/${item.id}`}
+                      className="ml-2 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
+                    >
+                      Edit
                     </a>
                   </td>
                 </tr>

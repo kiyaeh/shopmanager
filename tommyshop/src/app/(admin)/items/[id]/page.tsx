@@ -6,7 +6,7 @@ import { formatEthiopian } from '@/lib/ethiopian-date';
 import Decimal from 'decimal.js';
 import { EditPriceForm } from './EditPriceForm';
 import { EditDetailsForm } from './EditDetailsForm';
-import { toggleItemActive } from '../actions';
+import { toggleItemActive, deleteItem } from '../actions';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -78,6 +78,22 @@ export default async function ItemDetailPage({ params }: Props) {
             }`}
           >
             {item.isActive ? '✓ Active — click to deactivate' : '✗ Inactive — click to activate'}
+          </button>
+        </form>
+
+        {/* Delete item */}
+        <form
+          action={deleteItem}
+          onSubmit={() =>
+            confirm(`Delete "${item.name}"? If it has sales history it will be deactivated instead of removed.`)
+          }
+        >
+          <input type="hidden" name="itemId" value={item.id} />
+          <button
+            type="submit"
+            className="inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer border border-red-200 dark:border-red-800 bg-white dark:bg-zinc-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+          >
+            Delete Item
           </button>
         </form>
       </div>
