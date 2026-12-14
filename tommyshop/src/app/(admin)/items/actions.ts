@@ -202,7 +202,8 @@ export async function deleteItem(formData: FormData) {
         { name: item.name, isActive: false, note: 'Soft-deleted — item has transaction history' }
       );
     } else {
-      // Hard delete: safe to remove entirely
+      // Hard delete: remove price history first, then the item
+      await tx.priceHistory.deleteMany({ where: { itemId } });
       await tx.item.delete({ where: { id: itemId } });
       await writeLog(tx, admin.id, 'ITEM_DELETE', 'Item', itemId,
         { name: item.name, isActive: true },

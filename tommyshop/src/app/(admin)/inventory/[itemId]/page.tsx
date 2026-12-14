@@ -91,14 +91,7 @@ export default async function InventoryItemDetailPage({ params }: Props) {
           </form>
 
           {/* Delete item */}
-          <form
-            action={deleteItem}
-            onSubmit={() =>
-              confirm(
-                `Delete "${item.name}"? If it has sales history it will be deactivated instead of removed.`
-              )
-            }
-          >
+          <form action={deleteItem} className="inline">
             <input type="hidden" name="itemId" value={item.id} />
             <button
               type="submit"

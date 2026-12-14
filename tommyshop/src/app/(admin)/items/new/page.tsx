@@ -19,7 +19,7 @@ export default async function NewItemPage() {
     <div className="max-w-xl mx-auto space-y-6">
       <div>
         <a
-          href="/items"
+          href="/admin/items"
           className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
         >
           ← Back to Items
@@ -121,7 +121,7 @@ export default async function NewItemPage() {
             Create Item
           </button>
           <a
-            href="/items"
+            href="/admin/items"
             className="rounded-md border border-zinc-300 dark:border-zinc-600 px-5 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
           >
             Cancel

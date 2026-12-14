@@ -41,7 +41,7 @@ export default async function InventoryPage({
     params.set('sort', newSort);
     if (search) params.set('search', search);
     if (lowStock) params.set('lowStock', lowStock);
-    return `/admin/inventory?${params.toString()}`;
+    return `/inventory?${params.toString()}`;
   }
 
   return (
@@ -147,7 +147,7 @@ export default async function InventoryPage({
                       View
                     </a>
                     <a
-                      href={`/admin/items/${item.id}`}
+                      href={`/items/${item.id}`}
                       className="ml-2 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
                     >
                       Edit
