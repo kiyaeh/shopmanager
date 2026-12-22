@@ -35,7 +35,7 @@ export default async function SalesLayout({ children }: { children: React.ReactN
             { href: '/sales/new', label: 'New Sale', icon: '➕', prominent: true },
             { href: '/stock', label: 'Stock', icon: '📦' },
             { href: '/sales/customers', label: 'Customers', icon: '👥' },
-            { href: '/end-of-day', label: 'End Day', icon: '✅' },
+            { href: '/end-of-day', label: 'End of Day', icon: '🏁' },
           ].map(({ href, label, icon, prominent }) => (
             <a
               key={href}

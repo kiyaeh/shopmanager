@@ -31,6 +31,10 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
   const [pending, startTransition] = useTransition();
   const [step, setStep] = useState<Step>('items');
   const [search, setSearch] = useState('');
+  const [businessDate, setBusinessDate] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  });
   const [lines, setLines] = useState<LineItem[]>([]);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [qtyInput, setQtyInput] = useState('');
@@ -150,8 +154,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
   function handleSubmit() {
     setError(null);
     const clientId = crypto.randomUUID();
-    const today = new Date();
-    const businessDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const businessDateInput = businessDate || `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
 
     const payments =
       step === 'confirm' && screenshotPath && imageHash
@@ -162,7 +165,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
 
     const input = {
       clientId,
-      businessDate,
+      businessDate: businessDateInput,
       items: lines.map(l => ({ itemId: l.itemId, qty: l.qty, unitPrice: l.unitPrice })),
       payments,
       adminOverrideCreditLimit: false,
@@ -191,6 +194,17 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
         placeholder="Search items…"
         className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm text-zinc-900 dark:text-zinc-100"
       />
+
+      {/* Business date selection — allows inserting/uploading sales for a custom date */}
+      <div className="space-y-2">
+        <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Sales Date</label>
+        <input
+          type="date"
+          value={businessDate}
+          onChange={e => setBusinessDate(e.target.value)}
+          className="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm text-zinc-900 dark:text-zinc-100"
+        />
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         {filtered.map(item => {

@@ -1,7 +1,6 @@
 import Decimal from 'decimal.js';
 import type { PrismaTransaction } from '@/lib/prisma';
 import { writeLog } from '@/lib/services/audit';
-import { checkDayNotClosed } from '@/lib/services/closing';
 import type { CreateSaleInput, VoidSaleInput } from '@/lib/validators/sale';
 
 export class BusinessRuleError extends Error {
@@ -24,9 +23,6 @@ export async function createSale(
   if (existing) return existing;
 
   const businessDate = new Date(input.businessDate);
-
-  // Check day not closed
-  await checkDayNotClosed(tx, businessDate);
 
   // Fetch items — explicit type needed since PrismaTransaction is typed as any
   type ItemRow = { id: string; name: string; isActive: boolean; stockQty: { toString(): string }; avgCost: { toString(): string } };

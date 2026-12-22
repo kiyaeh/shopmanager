@@ -1,0 +1,32 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.25.224.1:3000
+- Environments: .env.local, .env
+✓ Ready in 3.0s
+✓ Running next.config.ts took 179ms
+
+ GET /items 200 in 9.0s (next.js: 1803ms, application-code: 7.2s)
+ GET /items 200 in 2.4s (next.js: 9ms, application-code: 2.3s)
+ POST /items 200 in 3.2s (next.js: 9ms, application-code: 3.2s)
+  └─ ƒ deleteItem({}) in 2055ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 4.0s (next.js: 11ms, application-code: 3.9s)
+  └─ ƒ deleteItem({}) in 2796ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 2.9s (next.js: 8ms, application-code: 2.9s)
+  └─ ƒ deleteItem({}) in 1808ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 4.1s (next.js: 7ms, application-code: 4.1s)
+  └─ ƒ deleteItem({}) in 2991ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 3.9s (next.js: 11ms, application-code: 3.8s)
+  └─ ƒ deleteItem({}) in 2810ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 2.6s (next.js: 7ms, application-code: 2.6s)
+  └─ ƒ deleteItem({}) in 1749ms src/app/(admin)/items/actions.ts
+ POST /items 200 in 3.9s (next.js: 9ms, application-code: 3.9s)
+  └─ ƒ deleteItem({}) in 2847ms src/app/(admin)/items/actions.ts
+ GET /items/35ca5c57-a49b-4b6f-995a-c64091ac8690 200 in 5.4s (next.js: 3.6s, application-code: 1851ms)
+ GET /items 200 in 2.3s (next.js: 10ms, application-code: 2.3s)
+ GET /inventory 200 in 2.1s (next.js: 162ms, application-code: 1908ms)
+ GET /items 200 in 2.3s (next.js: 6ms, application-code: 2.3s)
+ GET /customers 500 in 2.7s (next.js: 91ms, application-code: 2.6s)
+ GET /reports 200 in 2.5s (next.js: 64ms, application-code: 2.4s)
+ GET /dashboard 200 in 4.8s (next.js: 66ms, application-code: 4.7s)
+
+C:\Users\Hp\Desktop\projects\shopmanager\tommyshop>
