@@ -38,6 +38,7 @@ const ITEMS_TO_ENSURE = [
 ] as const;
 
 async function main() {
+  if (!connectionString) throw new Error('DIRECT_URL or DATABASE_URL must be set in .env.local');
   console.log('▶ Production reset + opening stock load\n');
   console.log('Using DIRECT_URL:', connectionString.includes('5432') ? 'direct (5432)' : 'pooled (6543)');
 
