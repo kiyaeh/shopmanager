@@ -45,10 +45,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
   // Transfer state
   const [bankName, setBankName] = useState('');
   const [reference, setReference] = useState('');
-  const [screenshotPath, setScreenshotPath] = useState('');
-  const [imageHash, setImageHash] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isTransferMode, setIsTransferMode] = useState(false);
 
   const filtered = items.filter(i =>
     i.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -94,60 +91,8 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
     setStep('payment');
   }
 
-  async function handleFileUpload(file: File) {
-    setUploading(true);
-    setUploadError(null);
-    try {
-      let fileToUpload = file;
-
-      // Compress client-side if > 1MB
-      try {
-        if (file.size > 1024 * 1024 && file.type.startsWith('image/')) {
-          const bitmap = await createImageBitmap(file);
-          const canvas = document.createElement('canvas');
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(bitmap, 0, 0);
-            const blob = await new Promise<Blob | null>(resolve =>
-              canvas.toBlob(resolve, 'image/jpeg', 0.7)
-            );
-            if (blob) {
-              fileToUpload = new File([blob], file.name, { type: 'image/jpeg' });
-            }
-          }
-        }
-      } catch {
-        // If compression fails, fall back to the original file
-        fileToUpload = file;
-      }
-
-      const buffer = await fileToUpload.arrayBuffer();
-      const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-      const form = new FormData();
-      form.append('file', fileToUpload);
-      form.append('imageHash', hash);
-      const res = await fetch('/api/upload', { method: 'POST', body: form });
-      const data = await res.json();
-      if (!res.ok) { setUploadError(data.error || 'Upload failed'); return; }
-      setScreenshotPath(data.storagePath);
-      setImageHash(data.imageHash);
-    } catch {
-      setUploadError('Upload failed');
-    } finally {
-      setUploading(false);
-    }
-  }
-
   function handleSubmitTransfer() {
-    if (!bankName) { setUploadError('Please select a bank'); return; }
-    if (!reference.trim()) { setUploadError('Reference number is required'); return; }
-    if (!screenshotPath || !imageHash) { setUploadError('Please upload a screenshot'); return; }
-    setUploadError(null);
+    setError(null);
     setStep('confirm');
   }
 
@@ -157,8 +102,8 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
     const businessDateInput = businessDate || `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
 
     const payments =
-      step === 'confirm' && screenshotPath && imageHash
-        ? [{ method: 'TRANSFER' as const, amount: total.toFixed(2), bankName, reference, screenshotPath, imageHash }]
+      step === 'confirm' && isTransferMode
+        ? [{ method: 'TRANSFER' as const, amount: total.toFixed(2), bankName, reference }]
         : cashAmount && new Decimal(cashAmount).gt(0)
           ? [{ method: 'CASH' as const, amount: cashAmount }]
           : [];
@@ -286,13 +231,13 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
       <p className="text-sm text-zinc-500">Total: <span className="font-bold text-zinc-900 dark:text-zinc-100 text-lg">ETB {total.toFixed(2)}</span></p>
 
       <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => { setCashAmount(total.toFixed(2)); setStep('confirm'); }}
+        <button onClick={() => { setCashAmount(total.toFixed(2)); setBankName(''); setReference(''); setIsTransferMode(false); setStep('confirm'); }}
           className="rounded-xl border-2 border-green-500 bg-green-50 dark:bg-green-900/20 p-5 text-center min-h-[80px]">
           <p className="text-2xl mb-1">💵</p>
           <p className="font-semibold text-green-700 dark:text-green-300">Cash</p>
         </button>
         <button
-          onClick={() => { setBankName(''); setReference(''); setScreenshotPath(''); setImageHash(''); setUploadError(null); setStep('transfer'); }}
+          onClick={() => { setBankName(''); setReference(''); setIsTransferMode(true); setStep('transfer'); }}
           className="rounded-xl border-2 border-blue-500 bg-blue-50 dark:bg-blue-900/20 p-5 text-center min-h-[80px]">
           <p className="text-2xl mb-1">🏦</p>
           <p className="font-semibold text-blue-700 dark:text-blue-300">Transfer</p>
@@ -347,47 +292,15 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
         />
       </div>
 
-      {/* Screenshot upload */}
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Screenshot</label>
-        {screenshotPath ? (
-          <div className="rounded-lg border border-green-300 bg-green-50 dark:bg-green-900/20 p-3 flex items-center gap-3">
-            <span className="text-green-600 text-lg">✓</span>
-            <div>
-              <p className="text-sm font-medium text-green-700 dark:text-green-300">Screenshot uploaded</p>
-              <p className="text-xs text-zinc-500 font-mono truncate">{imageHash.slice(0, 16)}…</p>
-            </div>
-            <button
-              onClick={() => { setScreenshotPath(''); setImageHash(''); }}
-              className="ml-auto text-xs text-red-500 min-h-[44px] min-w-[44px] flex items-center justify-center"
-            >
-              ✕
-            </button>
-          </div>
-        ) : (
-          <label className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-6 cursor-pointer hover:border-blue-400 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-            <span className="text-3xl mb-2">📷</span>
-            <span className="text-sm text-zinc-600 dark:text-zinc-400">{uploading ? 'Uploading…' : 'Tap to pick from camera or gallery'}</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              
-              disabled={uploading}
-              onChange={e => {
-                const file = e.target.files?.[0];
-                if (file) handleFileUpload(file);
-              }}
-            />
-          </label>
-        )}
-        {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
+      <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-4">
+        <p className="text-sm text-blue-700 dark:text-blue-300">
+          Send the transfer receipt screenshot to the shop on Telegram. An admin will verify it manually.
+        </p>
       </div>
 
       <button
         onClick={handleSubmitTransfer}
-        disabled={uploading || !screenshotPath}
-        className="w-full rounded-xl bg-blue-600 text-white py-4 text-lg font-bold min-h-[56px] disabled:opacity-50"
+        className="w-full rounded-xl bg-blue-600 text-white py-4 text-lg font-bold min-h-[56px]"
       >
         Continue →
       </button>
@@ -395,7 +308,7 @@ export function NewSaleForm({ items }: { items: ItemOption[] }) {
   );
 
   // Confirm step
-  const isTransfer = !!(screenshotPath && imageHash);
+  const isTransfer = isTransferMode;
   return (
     <div className="p-4 space-y-6">
       <div className="flex items-center gap-3">
